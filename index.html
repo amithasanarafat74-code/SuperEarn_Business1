@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SuperEarnBD - Premium Bot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #050a14;
+            --bg-secondary: #0d1424;
+            --bg-card: #111b2e;
+            --accent: #00ff88;
+            --accent-dim: rgba(0, 255, 136, 0.15);
+            --danger: #ff3b5c;
+            --warning: #ffb800;
+            --success: #00ff88;
+            --text-main: #ffffff;
+            --text-muted: #7a8ba3;
+            --border: #1e2d47;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .font-display { font-family: 'Rajdhani', sans-serif; }
+        
+        /* Background Effects */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+        
+        .bg-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .bg-glow-1 { top: -200px; left: -200px; background: var(--accent); }
+        .bg-glow-2 { bottom: -200px; right: -200px; background: #0066ff; }
+        
+        /* Page System */
+        .page { display: none; min-height: 100vh; }
+        .page.active { display: block; animation: fadeSlide 0.3s ease; }
+        
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Cards */
+        .card {
+            background: linear-gradient(145deg, var(--bg-card), var(--bg-secondary));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            transition: all 0.3s;
+        }
+        
+        .card:hover { border-color: rgba(0, 255, 136, 0.3); }
+        
+        /* Buttons */
+        .btn-main {
+            background: linear-gradient(135deg, var(--accent), #00cc6a);
+            color: var(--bg-primary);
+            font-weight: 700;
+            padding: 14px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 255, 136, 0.25); }
+        .btn-main:active { transform: translateY(0); }
+        .btn-main:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-outline:hover { background: var(--accent); color: var(--bg-primary); }
+        
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #cc2f4a); color: white; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+        .btn-success { background: linear-gradient(135deg, var(--success), #00cc6a); color: var(--bg-primary); padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; }
+        
+        /* Input */
+        .input-box {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-main);
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        
+        .input-box:focus { outline: none; border-color: var(--accent); }
+        .input-box::placeholder { color: var(--text-muted); }
+        
+        /* Toast */
+        .toast-wrap {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .toast {
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            animation: toastIn 0.3s ease;
+            max-width: 320px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .toast.ok { background: rgba(0, 255, 136, 0.15); border: 1px solid var(--accent); color: var(--accent); }
+        .toast.err { background: rgba(255, 59, 92, 0.15); border: 1px solid var(--danger); color: var(--danger); }
+        .toast.warn { background: rgba(255, 184, 0, 0.15); border: 1px solid var(--warning); color: var(--warning); }
+        
+        @keyframes toastIn { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        
+        /* Badge */
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-act { background: var(--accent-dim); color: var(--accent); }
+        .badge-pend { background: rgba(255, 184, 0, 0.15); color: var(--warning); }
+        .badge-rej { background: rgba(255, 59, 92, 0.15); color: var(--danger); }
+        .badge-off { background: rgba(122, 139, 163, 0.15); color: var(--text-muted); }
+        
+        /* Modal */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-bg.show { display: flex; animation: fadeIn 0.2s ease; }
+        
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalPop 0.3s ease;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes modalPop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, var(--bg-primary) 70%, transparent);
+            padding: 10px 15px 25px;
+            z-index: 100;
+        }
+        
+        .nav-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 8px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+        
+        .nav-btn.now { background: var(--accent-dim); color: var(--accent); }
+        
+        /* Loader */
+        .spin {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Menu */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100%;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            z-index: 150;
+            transition: left 0.3s ease;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .side-menu.open { left: 0; }
+        
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 140;
+            display: none;
+        }
+        
+        .menu-overlay.show { display: block; }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+        
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    
+    <div class="toast-wrap" id="toastBox"></div>
+    <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+    
+    <!-- Side Menu -->
+    <div class="side-menu" id="sideMenu">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold font-display" style="color: var(--accent)">Menu</h3>
+            <button onclick="toggleMenu()" class="text-[var(--text-muted)] hover:text-white">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div id="menuList" class="space-y-2"></div>
+        <div class="mt-6 pt-6 border-t border-[var(--border)]">
+            <button onclick="logout()" class="btn-danger w-full">Logout</button>
+        </div>
+    </div>
+    
+    <!-- AUTH PAGE -->
+    <div class="page active" id="authPage">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="w-full max-w-md">
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[#0066ff] flex items-center justify-center" style="box-shadow: 0 0 60px rgba(0, 255, 136, 0.3)">
+                        <svg width="50" height="50" fill="none" stroke="var(--bg-primary)" stroke-width="2.5"><circle cx="25" cy="25" r="20"/><path d="M25 15v10l7 4"/></svg>
+                    </div>
+                    <h1 class="text-4xl font-bold font-display" style="color: var(--accent)">SuperEarnBD</h1>
+                    <p class="text-[var(--text-muted)] mt-2">Premium Task Income Platform</p>
+                </div>
+                
+                <div class="card p-6">
+                    <div class="flex mb-6 bg-[var(--bg-secondary)] rounded-xl p-1">
+                        <button class="flex-1 py-3 rounded-lg font-semibold transition-all auth-tab active" data-tab="login" onclick="switchTab('login')">Login</button>
+                        <button class="flex-1 py-3 rounded-lg font-semibold transition-all auth-tab" data-tab="register" onclick="switchTab('register')">Register</button>
+                    </div>
+                    
+                    <form id="loginForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Username</label>
+                            <input type="text" id="logUser" class="input-box" placeholder="Enter username" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Password</label>
+                            <input type="password" id="logPass" class="input-box" placeholder="Enter password" required>
+                        </div>
+                        <button type="submit" class="btn-main w-full" id="logBtn">Login</button>
+                    </form>
+                    
+                    <form id="regForm" class="space-y-4 hidden">
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Username</label>
+                            <input type="text" id="regUser" class="input-box" placeholder="Choose username" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Password</label>
+                            <input type="password" id="regPass" class="input-box" placeholder="Create password" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Confirm Password</label>
+                            <input type="password" id="regCPass" class="input-box" placeholder="Confirm password" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Refer Code (Optional)</label>
+                            <input type="text" id="regRef" class="input-box" placeholder="Enter refer code">
+                        </div>
+                        <button type="submit" class="btn-main w-full" id="regBtn">Create Account</button>
+                    </form>
+                    
+                    <div class="mt-4 pt-4 border-t border-[var(--border)] text-center">
+                        <button onclick="showPage('adminLoginPage')" class="text-[var(--text-muted)] hover:text-[var(--accent)] text-sm">Admin Panel Login</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ADMIN LOGIN PAGE -->
+    <div class="page" id="adminLoginPage">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="w-full max-w-md">
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-[var(--danger)] to-[#ff6b6b] flex items-center justify-center">
+                        <svg width="50" height="50" fill="none" stroke="white" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <h1 class="text-3xl font-bold font-display text-[var(--danger)]">Admin Panel</h1>
+                </div>
+                
+                <div class="card p-6">
+                    <form id="adminLogForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Admin Username</label>
+                            <input type="text" id="adminUser" class="input-box" placeholder="Admin username" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-[var(--text-muted)] mb-2">Admin Password</label>
+                            <input type="password" id="adminPass" class="input-box" placeholder="Admin password" required>
+                        </div>
+                        <button type="submit" class="btn-danger w-full">Admin Login</button>
+                        <button type="button" onclick="showPage('authPage')" class="btn-outline w-full mt-2">Back to User Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- USER DASHBOARD -->
+    <div class="page" id="dashPage">
+        <header class="sticky top-0 bg-[var(--bg-primary)]/90 backdrop-blur-lg border-b border-[var(--border)] z-50 px-4 py-3">
+            <div class="flex items-center justify-between max-w-lg mx-auto">
+                <button onclick="toggleMenu()" class="p-2 rounded-lg hover:bg-[var(--bg-card)]">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                </button>
+                <h2 class="font-bold font-display text-lg">SuperEarnBD</h2>
+                <div class="w-10"></div>
+            </div>
+        </header>
+        
+        <main class="max-w-lg mx-auto px-4 py-6 pb-32">
+            <!-- Activation Alert -->
+            <div id="actAlert" class="hidden mb-6">
+                <div class="card p-4 border-[var(--warning)]" style="background: linear-gradient(135deg, rgba(255,184,0,0.1), transparent)">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-[var(--warning)]/20 flex items-center justify-center">
+                            <svg width="24" height="24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-semibold text-[var(--warning)]">Account Not Active</p>
+                            <p class="text-sm text-[var(--text-muted)]">Activate to unlock all features</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('actModal')" class="btn-main w-full mt-4">Activate Account</button>
+                </div>
+            </div>
+            
+            <!-- User Info -->
+            <div class="card p-5 mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--accent)] to-[#0066ff] flex items-center justify-center text-2xl font-bold text-[var(--bg-primary)]" id="uAvatar">U</div>
+                    <div class="flex-1">
+                        <h3 class="font-bold text-xl" id="uName">Username</h3>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="badge" id="uStatus">Inactive</span>
+                            <span class="text-sm text-[var(--text-muted)]" id="uID">ID: #001</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="card p-4 text-center" style="background: linear-gradient(135deg, var(--accent-dim), transparent); border-color: var(--accent)">
+                    <p class="text-3xl font-bold font-display" style="color: var(--accent)" id="uBal">0.00</p>
+                    <p class="text-sm text-[var(--text-muted)]">Balance (BDT)</p>
+                </div>
+                <div class="card p-4 text-center" style="background: linear-gradient(135deg, rgba(0,102,255,0.1), transparent); border-color: #0066ff">
+                    <p class="text-3xl font-bold font-display" style="color: #0066ff" id="uRefs">0</p>
+                    <p class="text-sm text-[var(--text-muted)]">Total Refers</p>
+                </div>
+            </div>
+            
+            <!-- Jobs -->
+            <h3 class="font-bold text-lg mb-4">Available Jobs</h3>
+            <div class="space-y-4">
+                <!-- Gmail Job -->
+                <div class="card p-4 job-card" id="gmailCard">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-[var(--danger)]/20 flex items-center justify-center">
+                                <svg width="24" height="24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">Gmail Sell</p>
+                                <p class="text-sm text-[var(--text-muted)]">Earn per valid gmail</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold" style="color: var(--accent)" id="gmailRate">5 BDT</p>
+                            <span class="badge" id="gmailStat">Active</span>
+                        </div>
+                    </div>
+                    <button onclick="openModal('gmailModal')" class="btn-main w-full mt-3">Start Job</button>
+                </div>
+                
+                <!-- Free Job -->
+                <div class="card p-4 job-card" id="freeCard">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-[var(--accent-dim)] flex items-center justify-center">
+                                <svg width="24" height="24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">Free Jobs</p>
+                                <p class="text-sm text-[var(--text-muted)]">Complete and earn bonus</p>
+                            </div>
+                        </div>
+                        <p class="font-bold" style="color: var(--accent)" id="freeLeft">3 left</p>
+                    </div>
+                    <button onclick="openModal('freeModal')" class="btn-main w-full mt-3">Start Free Jobs</button>
+                </div>
+                
+                <!-- Typing Job -->
+                <div class="card p-4 job-card" id="typeCard">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-[var(--warning)]/20 flex items-center justify-center">
+                                <svg width="24" height="24" fill="none" stroke="var(--warning)" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M6 16h12"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-semibold">Typing Job</p>
+                                <p class="text-sm text-[var(--text-muted)]">Type and earn money</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold" style="color: var(--accent)" id="typeRate">2 BDT</p>
+                            <span class="badge" id="typeStat">Active</span>
+                        </div>
+                    </div>
+                    <button onclick="openModal('typeModal')" class="btn-main w-full mt-3">Start Typing</button>
+                </div>
+                
+                <!-- Gift Code -->
+                <div class="card p-4 job-card" id="giftCard">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center">
+                            <svg width="24" height="24" fill="none" stroke="#a855f7" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-semibold">Gift Code</p>
+                            <p class="text-sm text-[var(--text-muted)]">Redeem and win bonus</p>
+                        </div>
+                    </div>
+                    <button onclick="openModal('giftModal')" class="btn-outline w-full mt-3">Redeem Code</button>
+                </div>
+            </div>
+        </main>
+        
+        <div class="bottom-nav">
+            <div class="nav-bar">
+                <div class="nav-btn now" onclick="showPage('dashPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span class="text-xs">Home</span>
+                </div>
+                <div class="nav-btn" onclick="showPage('referPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span class="text-xs">Refer</span>
+                </div>
+                <div class="nav-btn" onclick="showPage('withdrawPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    <span class="text-xs">Withdraw</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- REFER PAGE -->
+    <div class="page" id="referPage">
+        <header class="sticky top-0 bg-[var(--bg-primary)]/90 backdrop-blur-lg border-b border-[var(--border)] z-50 px-4 py-3">
+            <div class="flex items-center justify-between max-w-lg mx-auto">
+                <button onclick="showPage('dashPage')" class="p-2 rounded-lg hover:bg-[var(--bg-card)]">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <h2 class="font-bold font-display text-lg">Refer and Earn</h2>
+                <div class="w-10"></div>
+            </div>
+        </header>
+        
+        <main class="max-w-lg mx-auto px-4 py-6 pb-32">
+            <div class="card p-6 mb-6 text-center" style="background: linear-gradient(135deg, var(--accent-dim), transparent); border-color: var(--accent)">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-[var(--accent-dim)] flex items-center justify-center">
+                    <svg width="40" height="40" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Earn Bonus Per Refer</h3>
+                <p class="text-3xl font-bold font-display" style="color: var(--accent)" id="refBonus">10 BDT</p>
+                <p class="text-[var(--text-muted)] mt-2">When referral activates account</p>
+            </div>
+            
+            <div class="card p-5 mb-4">
+                <label class="block text-sm text-[var(--text-muted)] mb-2">Your Refer Code</label>
+                <div class="flex gap-2">
+                    <input type="text" id="myRefCode" class="input-box flex-1" readonly>
+                    <button onclick="copyRefCode()" class="btn-main px-4">Copy</button>
+                </div>
+            </div>
+            
+            <div class="card p-5 mb-6">
+                <label class="block text-sm text-[var(--text-muted)] mb-2">Telegram Bot Link</label>
+                <div class="flex gap-2">
+                    <input type="text" id="tgLink" class="input-box flex-1 text-sm" readonly>
+                    <button onclick="copyTgLink()" class="btn-main px-4">Copy</button>
+                </div>
+            </div>
+            
+            <h3 class="font-bold text-lg mb-4">Refer History</h3>
+            <div class="space-y-3" id="refHistList">
+                <div class="card p-4 text-center text-[var(--text-muted)]">No referrals yet</div>
+            </div>
+        </main>
+        
+        <div class="bottom-nav">
+            <div class="nav-bar">
+                <div class="nav-btn" onclick="showPage('dashPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span class="text-xs">Home</span>
+                </div>
+                <div class="nav-btn now" onclick="showPage('referPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    <span class="text-xs">Refer</span>
+                </div>
+                <div class="nav-btn" onclick="showPage('withdrawPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    <span class="text-xs">Withdraw</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- WITHDRAW PAGE -->
+    <div class="page" id="withdrawPage">
+        <header class="sticky top-0 bg-[var(--bg-primary)]/90 backdrop-blur-lg border-b border-[var(--border)] z-50 px-4 py-3">
+            <div class="flex items-center justify-between max-w-lg mx-auto">
+                <button onclick="showPage('dashPage')" class="p-2 rounded-lg hover:bg-[var(--bg-card)]">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <h2 class="font-bold font-display text-lg">Withdraw</h2>
+                <div class="w-10"></div>
+            </div>
+        </header>
+        
+        <main class="max-w-lg mx-auto px-4 py-6 pb-32">
+            <div class="card p-6 mb-6 text-center" style="background: linear-gradient(135deg, rgba(0,255,136,0.1), transparent); border-color: var(--success)">
+                <p class="text-[var(--text-muted)] mb-1">Available Balance</p>
+                <p class="text-4xl font-bold" style="color: var(--success)" id="wdBal">0.00 BDT</p>
+                <p class="text-sm text-[var(--text-muted)] mt-2">Minimum: <span id="minWd">50 BDT</span></p>
+            </div>
+            
+            <div class="card p-5 mb-6">
+                <form id="wdForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm text-[var(--text-muted)] mb-2">Amount (BDT)</label>
+                        <input type="number" id="wdAmt" class="input-box" placeholder="Enter amount" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-[var(--text-muted)] mb-2">Payment Method</label>
+                        <select id="wdMethod" class="input-box" required>
+                            <option value="">Select method</option>
+                            <option value="bkash">bKash</option>
+                            <option value="nagad">Nagad</option>
+                            <option value="rocket">Rocket</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-[var(--text-muted)] mb-2">Account Number</label>
+                        <input type="text" id="wdAcc" class="input-box" placeholder="01XXXXXXXXX" required>
+                    </div>
+                    <button type="submit" class="btn-main w-full">Submit Request</button>
+                </form>
+            </div>
+            
+            <h3 class="font-bold text-lg mb-4">Withdraw History</h3>
+            <div class="space-y-3" id="wdHistList">
+                <div class="card p-4 text-center text-[var(--text-muted)]">No withdrawal history</div>
+            </div>
+        </main>
+        
+        <div class="bottom-nav">
+            <div class="nav-bar">
+                <div class="nav-btn" onclick="showPage('dashPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span class="text-xs">Home</span>
+                </div>
+                <div class="nav-btn" onclick="showPage('referPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    <span class="text-xs">Refer</span>
+                </div>
+                <div class="nav-btn now" onclick="showPage('withdrawPage')">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    <span class="text-xs">Withdraw</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- HISTORY PAGE -->
+    <div class="page" id="histPage">
+        <header class="sticky top-0 bg-[var(--bg-primary)]/90 backdrop-blur-lg border-b border-[var(--border)] z-50 px-4 py-3">
+            <div class="flex items-center justify-between max-w-lg mx-auto">
+                <button onclick="showPage('dashPage')" class="p-2 rounded-lg hover:bg-[var(--bg-card)]">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <h2 class="font-bold font-display text-lg" id="histTitle">History</h2>
+                <div class="w-10"></div>
+            </div>
+        </header>
+        
+        <main class="max-w-lg mx-auto px-4 py-6 pb-8">
+            <div class="space-y-3" id="histList"></div>
+        </main>
+    </div>
+    
+    <!-- ADMIN DASHBOARD -->
+    <div class="page" id="adminDash">
+        <header class="sticky top-0 bg-[var(--bg-primary)]/90 backdrop-blur-lg border-b border-[var(--border)] z-50 px-4 py-3">
+            <div class="flex items-center justify-between">
+                <button onclick="toggleAdminMenu()" class="p-2 rounded-lg hover:bg-[var(--bg-card)]">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                </button>
+                <h2 class="font-bold font-display text-lg text-[var(--danger)]">Admin Panel</h2>
+                <button onclick="adminLogout()" class="p-2 rounded-lg hover:bg-[var(--bg-card)] text-[var(--danger)]">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+            </div>
+        </header>
+        
+        <main class="px-4 py-6 pb-8" id="adminContent"></main>
+    </div>
+    
+    <!-- MODALS -->
+    <div class="modal-bg" id="actModal">
+        <div class="modal-box">
+            <h3 class="text-xl font-bold mb-4">Activate Account</h3>
+            <div class="card p-4 mb-4" style="background: linear-gradient(135deg, var(--accent-dim), transparent); border-color: var(--accent)">
+                <p class="text-sm text-[var(--text-muted)]">Activation Fee</p>
+                <p class="text-2xl font-bold" style="color: var(--accent)" id="actFee">100 BDT</p>
+            </div>
+            <div class="card p-4 mb-4">
+                <p class="text-sm text-[var(--text-muted)] mb-2">Send payment to:</p>
+                <div class="flex items-center justify-between bg-[var(--bg-secondary)] p-3 rounded-lg">
+                    <span class="font-mono text-lg" id="bkashNum">017XXXXXXXX</span>
+                    <button onclick="copyBkash()" class="text-[var(--accent)]">Copy</button>
+                </div>
+            </div>
+            <form id="actForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Your bKash Number</label>
+                    <input type="text" id="actBkash" class="input-box" placeholder="Sender bKash number" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Transaction ID</label>
+                    <input type="text" id="actTx" class="input-box" placeholder="bKash Transaction ID" required>
+                </div>
+                <button type="submit" class="btn-main w-full">Submit for Activation</button>
+            </form>
+            <button onclick="closeModal('actModal')" class="btn-outline w-full mt-3">Close</button>
+        </div>
+    </div>
+    
+    <div class="modal-bg" id="gmailModal">
+        <div class="modal-box">
+            <h3 class="text-xl font-bold mb-4">Sell Gmail Account</h3>
+            <form id="gmailForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Gmail Address</label>
+                    <input type="email" id="gmailAddr" class="input-box" placeholder="example@gmail.com" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Gmail Password</label>
+                    <input type="text" id="gmailPass" class="input-box" placeholder="Gmail password" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Recovery Email (Optional)</label>
+                    <input type="email" id="gmailRec" class="input-box" placeholder="Recovery email">
+                </div>
+                <div class="card p-3" style="background: var(--accent-dim); border-color: var(--accent)">
+                    <p class="text-sm">You will earn: <span class="font-bold" style="color: var(--accent)" id="gmailEarn">5 BDT</span></p>
+                </div>
+                <button type="submit" class="btn-main w-full">Submit Gmail</button>
+            </form>
+            <button onclick="closeModal('gmailModal')" class="btn-outline w-full mt-3">Close</button>
+        </div>
+    </div>
+    
+    <div class="modal-bg" id="freeModal">
+        <div class="modal-box">
+            <h3 class="text-xl font-bold mb-4">Free Job</h3>
+            <div class="card p-4 mb-4">
+                <p class="text-sm text-[var(--text-muted)] mb-2">Task Description:</p>
+                <p>Subscribe to our YouTube channel and send screenshot.</p>
+            </div>
+            <form id="freeForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Your Work Proof</label>
+                    <textarea id="freeProof" class="input-box" rows="3" placeholder="Describe or paste screenshot link" required></textarea>
+                </div>
+                <div class="card p-3" style="background: var(--accent-dim); border-color: var(--accent)">
+                    <p class="text-sm">You will earn: <span class="font-bold" style="color: var(--accent)">10 BDT</span></p>
+                </div>
+                <button type="submit" class="btn-main w-full">Submit Task</button>
+            </form>
+            <button onclick="closeModal('freeModal')" class="btn-outline w-full mt-3">Close</button>
+        </div>
+    </div>
+    
+    <div class="modal-bg" id="typeModal">
+        <div class="modal-box">
+            <h3 class="text-xl font-bold mb-4">Typing Job</h3>
+            <div class="card p-4 mb-4">
+                <p class="text-sm text-[var(--text-muted)] mb-2">Type the text below:</p>
+                <p id="typeText" class="font-mono" style="color: var(--accent); background: var(--bg-secondary); padding: 12px; border-radius: 8px;">Loading...</p>
+            </div>
+            <form id="typeForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Type Here</label>
+                    <textarea id="typeInput" class="input-box font-mono" rows="4" placeholder="Type the exact text above" required></textarea>
+                </div>
+                <div class="card p-3" style="background: var(--accent-dim); border-color: var(--accent)">
+                    <p class="text-sm">You will earn: <span class="font-bold" style="color: var(--accent)" id="typeEarn">2 BDT</span></p>
+                </div>
+                <button type="submit" class="btn-main w-full">Submit</button>
+            </form>
+            <button onclick="closeModal('typeModal')" class="btn-outline w-full mt-3">Close</button>
+        </div>
+    </div>
+    
+    <div class="modal-bg" id="giftModal">
+        <div class="modal-box">
+            <h3 class="text-xl font-bold mb-4">Redeem Gift Code</h3>
+            <form id="giftForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm text-[var(--text-muted)] mb-2">Enter Gift Code</label>
+                    <input type="text" id="giftCode" class="input-box font-mono text-center text-lg" placeholder="XXXX-XXXX-XXXX" required>
+                </div>
+                <button type="submit" class="btn-main w-full">Redeem Code</button>
+            </form>
+            <button onclick="closeModal('giftModal')" class="btn-outline w-full mt-3">Close</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyAvpY9C9to5kle3EWZEqr1Qru-3kIZY0_o",
+            authDomain: "superearnpremium.firebaseapp.com",
+            projectId: "superearnpremium",
+            storageBucket: "superearnpremium.firebasestorage.app",
+            messagingSenderId: "276608402143",
+            appId: "1:276608402143:web:5107fdfa64174bbe54df6a",
+            measurementId: "G-34N65GEZ1G"
+        };
+        
+        // Initialize Firebase
+        let db;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            console.log("Firebase initialized successfully");
+        } catch (e) {
+            console.error("Firebase init error:", e);
+        }
+        
+        // Global Variables
+        let currentUser = null;
+        let isAdmin = false;
+        let unsub = [];
+        
+        let settings = {
+            actFee: 100,
+            refBonus: 10,
+            gmailRate: 5,
+            typeRate: 2,
+            minWd: 50,
+            bkashNum: '017XXXXXXXX',
+            gmailOn: true,
+            typeOn: true,
+            freeLimit: 3
+        };
+        
+        const typeTexts = [
+            "The quick brown fox jumps over the lazy dog.",
+            "Pack my box with five dozen liquor jugs.",
+            "How vexingly quick daft zebras jump!",
+            "The five boxing wizards jump quickly.",
+            "Sphinx of black quartz, judge my vow."
+        ];
+        
+        // Utility Functions
+        function toast(msg, type = 'ok') {
+            const box = document.getElementById('toastBox');
+            const t = document.createElement('div');
+            t.className = `toast ${type}`;
+            t.textContent = msg;
+            box.appendChild(t);
+            setTimeout(() => t.remove(), 4000);
+        }
+        
+        function genUID() {
+            return 'USR' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2, 4).toUpperCase();
+        }
+        
+        function genRefCode(u) {
+            return 'REF' + u.toUpperCase().substr(0, 4) + Math.random().toString(36).substr(2, 4).toUpperCase();
+        }
+        
+        function fmtMoney(n) {
+            return parseFloat(n || 0).toFixed(2);
+        }
+        
+        function getDevID() {
+            let id = localStorage.getItem('devID');
+            if (!id) {
+                id = 'DEV' + Date.now().toString(36) + Math.random().toString(36).substr(2, 8);
+                localStorage.setItem('devID', id);
+            }
+            return id;
+        }
+        
+        // Page Navigation
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('now'));
+            const navMap = { 'dashPage': 0, 'referPage': 1, 'withdrawPage': 2 };
+            if (navMap[id] !== undefined) {
+                document.querySelectorAll('.nav-btn')[navMap[id]].classList.add('now');
+            }
+            
+            if (id === 'dashPage') loadDash();
+            else if (id === 'referPage') loadRefer();
+            else if (id === 'withdrawPage') loadWd();
+        }
+        
+        // Auth Tabs
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+            
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('regForm').classList.add('hidden');
+            } else {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('regForm').classList.remove('hidden');
+            }
+        }
+        
+        // Style auth tabs
+        const style = document.createElement('style');
+        style.textContent = `.auth-tab { color: var(--text-muted); } .auth-tab.active { background: var(--accent); color: var(--bg-primary); }`;
+        document.head.appendChild(style);
+        
+        // REGISTER
+        document.getElementById('regForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('regBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="spin"></span>';
+            btn.disabled = true;
+            
+            const user = document.getElementById('regUser').value.trim().toLowerCase();
+            const pass = document.getElementById('regPass').value;
+            const cpass = document.getElementById('regCPass').value;
+            const ref = document.getElementById('regRef').value.trim().toUpperCase();
+            
+            if (pass !== cpass) {
+                toast('Passwords do not match!', 'err');
+                btn.innerHTML = orig;
+                btn.disabled = false;
+                return;
+            }
+            
+            if (pass.length < 6) {
+                toast('Password must be at least 6 characters!', 'err');
+                btn.innerHTML = orig;
+                btn.disabled = false;
+                return;
+            }
+            
+            if (user.length < 3) {
+                toast('Username must be at least 3 characters!', 'err');
+                btn.innerHTML = orig;
+                btn.disabled = false;
+                return;
+            }
+            
+            try {
+                // Check username
+                const userCheck = await db.collection('users').where('username', '==', user).get();
+                if (!userCheck.empty) {
+                    toast('Username already exists!', 'err');
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                    return;
+                }
+                
+                // Check device
+                const devID = getDevID();
+                const devCheck = await db.collection('users').where('devID', '==', devID).get();
+                if (!devCheck.empty) {
+                    toast('Only one account per device allowed!', 'err');
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                    return;
+                }
+                
+                // Check referral
+                let refBy = null;
+                if (ref) {
+                    const refCheck = await db.collection('users').where('refCode', '==', ref).get();
+                    if (refCheck.empty) {
+                        toast('Invalid refer code!', 'err');
+                        btn.innerHTML = orig;
+                        btn.disabled = false;
+                        return;
+                    }
+                    refBy = refCheck.docs[0].id;
+                }
+                
+                const uid = genUID();
+                const refCode = genRefCode(user);
+                
+                await db.collection('users').doc(uid).set({
+                    uid: uid,
+                    username: user,
+                    password: pass,
+                    refCode: refCode,
+                    refBy: refBy,
+                    devID: devID,
+                    active: false,
+                    banned: false,
+                    balance: 0,
+                    totalRefs: 0,
+                    freeJobs: 0,
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                toast('Registration successful! Please login.', 'ok');
+                switchTab('login');
+                document.getElementById('logUser').value = user;
+                document.getElementById('regForm').reset();
+                
+            } catch (err) {
+                console.error(err);
+                toast('Error: ' + err.message, 'err');
+            }
+            
+            btn.innerHTML = orig;
+            btn.disabled = false;
+        });
+        
+        // LOGIN
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('logBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="spin"></span>';
+            btn.disabled = true;
+            
+            const user = document.getElementById('logUser').value.trim().toLowerCase();
+            const pass = document.getElementById('logPass').value;
+            
+            try {
+                const snap = await db.collection('users')
+                    .where('username', '==', user)
+                    .where('password', '==', pass)
+                    .get();
+                
+                if (snap.empty) {
+                    toast('Invalid username or password!', 'err');
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                    return;
+                }
+                
+                const doc = snap.docs[0];
+                const data = doc.data();
+                
+                if (data.banned) {
+                    toast('Your account has been banned!', 'err');
+                    btn.innerHTML = orig;
+                    btn.disabled = false;
+                    return;
+                }
+                
+                currentUser = { id: doc.id, ...data };
+                localStorage.setItem('uid', doc.id);
+                
+                toast('Login successful!', 'ok');
+                showPage('dashPage');
+                setupListeners();
+                
+            } catch (err) {
+                console.error(err);
+                toast('Error: ' + err.message, 'err');
+            }
+            
+            btn.innerHTML = orig;
+            btn.disabled = false;
+        });
+        
+        // ADMIN LOGIN
+        document.getElementById('adminLogForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const user = document.getElementById('adminUser').value.trim();
+            const pass = document.getElementById('adminPass').value;
+            
+            try {
+                const doc = await db.collection('admin').doc('creds').get();
+                
+                let adminData = { user: 'admin', pass: 'admin123' };
+                
+                if (!doc.exists) {
+                    await db.collection('admin').doc('creds').set(adminData);
+                } else {
+                    adminData = doc.data();
+                }
+                
+                if (user === adminData.user && pass === adminData.pass) {
+                    isAdmin = true;
+                    localStorage.setItem('isAdmin', 'true');
+                    toast('Admin login successful!', 'ok');
+                    loadAdminDash();
+                    showPage('adminDash');
+                } else {
+                    toast('Invalid admin credentials!', 'err');
+                }
+            } catch (err) {
+                console.error(err);
+                toast('Error: ' + err.message, 'err');
+            }
+        });
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('uid');
+            unsub.forEach(u => u());
+            unsub = [];
+            toggleMenu();
+            showPage('authPage');
+            toast('Logged out successfully!', 'ok');
+        }
+        
+        function adminLogout() {
+            isAdmin = false;
+            localStorage.removeItem('isAdmin');
+            showPage('authPage');
+            toast('Admin logged out!', 'ok');
+        }
+        
+        // Real-time Listeners
+        function setupListeners() {
+            if (!currentUser) return;
+            
+            const u1 = db.collection('users').doc(currentUser.id).onSnapshot(doc => {
+                if (doc.exists) {
+                    currentUser = { id: doc.id, ...doc.data() };
+                    loadDash();
+                }
+            }, err => console.error(err));
+            unsub.push(u1);
+            
+            const u2 = db.collection('settings').doc('app').onSnapshot(doc => {
+                if (doc.exists) {
+                    settings = { ...settings, ...doc.data() };
+                    loadDash();
+                }
+            }, err => console.error(err));
+            unsub.push(u2);
+        }
+        
+        // Dashboard
+        function loadDash() {
+            if (!currentUser) return;
+            
+            document.getElementById('uName').textContent = currentUser.username;
+            document.getElementById('uAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('uID').textContent = `ID: #${currentUser.uid}`;
+            document.getElementById('uBal').textContent = fmtMoney(currentUser.balance);
+            document.getElementById('uRefs').textContent = currentUser.totalRefs || 0;
+            
+            const statusBadge = document.getElementById('uStatus');
+            const actAlert = document.getElementById('actAlert');
+            
+            if (currentUser.active) {
+                statusBadge.textContent = 'Active';
+                statusBadge.className = 'badge badge-act';
+                actAlert.classList.add('hidden');
+                enableJobs();
+            } else {
+                statusBadge.textContent = 'Inactive';
+                statusBadge.className = 'badge badge-off';
+                actAlert.classList.remove('hidden');
+                disableJobs();
+            }
+            
+            // Update rates
+            document.getElementById('gmailRate').textContent = `${settings.gmailRate} BDT`;
+            document.getElementById('typeRate').textContent = `${settings.typeRate} BDT`;
+            document.getElementById('refBonus').textContent = `${settings.refBonus} BDT`;
+            
+            // Job status
+            document.getElementById('gmailStat').textContent = settings.gmailOn ? 'Active' : 'Off';
+            document.getElementById('gmailStat').className = `badge ${settings.gmailOn ? 'badge-act' : 'badge-off'}`;
+            
+            document.getElementById('typeStat').textContent = settings.typeOn ? 'Active' : 'Off';
+            document.getElementById('typeStat').className = `badge ${settings.typeOn ? 'badge-act' : 'badge-off'}`;
+            
+            // Free jobs
+            const freeLeft = Math.max(0, settings.freeLimit - (currentUser.freeJobs || 0));
+            document.getElementById('freeLeft').textContent = `${freeLeft} left`;
+        }
+        
+        function enableJobs() {
+            document.querySelectorAll('.job-card').forEach(c => {
+                c.style.opacity = '1';
+                c.style.pointerEvents = 'auto';
+            });
+        }
+        
+        function disableJobs() {
+            document.querySelectorAll('.job-card').forEach(c => {
+                c.style.opacity = '0.5';
+                c.style.pointerEvents = 'none';
+            });
+        }
+        
+        // Modal Functions
+        function openModal(id) {
+            document.getElementById(id).classList.add('show');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+        
+        // Activation Modal
+        function showActModal() {
+            document.getElementById('actFee').textContent = `${settings.actFee} BDT`;
+            document.getElementById('bkashNum').textContent = settings.bkashNum;
+            openModal('actModal');
+        }
+        
+        document.getElementById('actModal').querySelector('button[onclick^="openModal"]').addEventListener('click', showActModal);
+        
+        document.getElementById('actForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const bkash = document.getElementById('actBkash').value.trim();
+            const tx = document.getElementById('actTx').value.trim();
+            
+            try {
+                await db.collection('actReqs').add({
+                    uid: currentUser.id,
+                    user: currentUser.username,
+                    bkash: bkash,
+                    tx: tx,
+                    amt: settings.actFee,
+                    status: 'pending',
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                toast('Activation request submitted! Wait for admin approval.', 'ok');
+                closeModal('actModal');
+                
+            } catch (err) {
+                toast('Error: ' + err.message, 'err');
+            }
+        });
+        
+        // Gmail Job
+        document.getElementById('gmailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentUser?.active) { toast('Activate your account first!', 'warn'); return; }
+            if (!settings.gmailOn) { toast('Gmail job is disabled!', 'warn'); return; }
+            
+            const addr = document.getElementById('gmailAddr').value.trim();
+            const pass = document.getElementById('gmailPass').value;
+            const rec = document.getElementById('gmailRec').value.trim();
+            
+            try {
+                await db.collection('gmailReqs').add({
+                    uid: currentUser.id,
+                    user: currentUser.username,
+                    gmail: addr,
+                    pass: pass,
+                    rec: rec,
+                    amt: settings.gmailRate,
+                    status: 'pending',
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                toast('Gmail submitted for review!', 'ok');
+                closeModal('gmailModal');
+                document.getElementById('gmailForm').reset();
+                
+            } catch (err) {
+                toast('Error: ' + err.message, 'err');
+            }
+        });
+        
+        // Free Job
+        document.getElementById('freeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentUser?.active) { toast('Activate your account first!', 'warn'); return; }
+            
+            const left = settings.freeLimit - (currentUser.freeJobs || 0);
+            if (left <= 0) { toast('No free jobs left!', 'warn'); return; }
+            
+            const proof = document.getElementById('freeProof').value.trim();
+            
+            try {
+                await db.collection('freeReqs').add({
+                    uid: currentUser.id,
+                    user: currentUser.username,
+                    proof: proof,
+                    amt: 10,
+                    status: 'pending',
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                toast('Free job submitted!', 'ok');
+                closeModal('freeModal');
+                document.getElementById('freeForm').reset();
+                
+            } catch (err) {
+                toast('Error: ' + err.message, 'err');
+            }
+        });
+        
+        // Typing Job
+        document.getElementById('typeModal').addEventListener('click', () => {
+            const txt = typeTexts[Math.floor(Math.random() * typeTexts.length)];
+            document.getElementById('typeText').textContent = txt;
+            document.getElementById('typeEarn').textContent = `${settings.typeRate} BDT`;
+        });
+        
+        document.getElementById('typeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentUser?.active) { toast('Activate your account first!', 'warn'); return; }
+            if (!settings.typeOn) { toast('Typing job is disabled!', 'warn'); return; }
+            
+            const orig = document.getElementById('typeText').textContent;
+            const typed = document.getElementById('typeInput').value.trim();
+            
+            if (typed !== orig) {
+                toast('Text does not match!', 'err');
+                return;
+            }
+            
+            try {
+                await db.collection('typeReqs').add({
+                    uid: currentUser.id,
+                    user: currentUser.username,
+                    orig: orig,
+                    typed: typed,
+                    amt: settings.typeRate,
+                    status: 'pending',
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                toast('Typing job submitted!', 'ok');
+                closeModal('typeModal');
+                document.getElementById('typeForm').reset();
+                
+            } catch (err) {
+                toast('Error: ' + err.message, 'err');
+            }
+        });
+        
+        // Gift Code
+        document.getElementById('giftForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentUser?.active) { toast('Activate your account first!', 'warn'); return; }
+            
+            const code = document.getElementById('giftCode').value.trim().toUpperCase();
+            
+            try {
+                const doc = await db.collection('gifts').doc(code).get();
+                
+                if (!doc.exists) { toast('Invalid gift code!', 'err'); return; }
+                
+                const data = doc.data();
+                
+                if (data.used) { toast('Code already used!', 'err'); return; }
+                
+                // Check if user used a code
+                const usedCheck = await db.collection('giftUsed').where('uid', '==', currentUser.id).get();
+                if (!usedCheck.empty) { toast('You already used a gift code!', 'err'); return; }
+                
+                await db.collection('gifts').doc(code).update({
+                    used: true,
+                    usedBy: currentUser.id,
+                    usedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                await db.collection('giftUsed').add({
+                    uid: currentUser.id,
+                    code: code,
+                    amt: data.amt,
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                await db.collection('users').doc(currentUser.id).update({
+                    balance: firebase.firestore.FieldValue.increment(data.amt)
+                });
+                
+                toast(`Congratulations! You won ${data.amt} BDT!`, 'ok');
+                closeModal('giftModal');
+                document.getElementById('giftForm').reset();
+                
+            } catch (err) {
+                toast('Error: ' + err.message, 'err');
+            }
+        });
+        
+        // Refer Page
+        function loadRefer() {
+            if (!currentUser) return;
+            
+            document.getElementById('myRefCode').value = currentUser.refCode;
+            document.getElementById('tgLink').value = `https://t.me/SuperEarnbd_bot?startapp=${currentUser.refCode}`;
+            document.getElementById('refBonus').textContent = `${settings.refBonus} BDT`;
+            
+            loadRefHist();
+        }
+        
+        async function loadRefHist() {
+            const list = document.getElementById('refHistList');
+            
+            try {
+                const snap = await db.collection('users').where('refBy', '==', currentUser.id).get();
+                
+                if (snap.empty) {
+                    list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No referrals yet</div>';
+                    return;
+                }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold">${d.username}</p>
+                                <p class="text-sm text-[var(--text-muted)]">${d.active ? 'Active' : 'Inactive'}</p>
+                            </div>
+                            <span class="badge ${d.active ? 'badge-act' : 'badge-pend'}">${d.active ? '+' + settings.refBonus + ' BDT' : 'Pending'}</span>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+                
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        
+        function copyRefCode() {
+            navigator.clipboard.writeText(currentUser.refCode);
+            toast('Refer code copied!', 'ok');
+        }
+        
+        function copyTgLink() {
+            navigator.clipboard.writeText(`https://t.me/SuperEarnbd_bot?startapp=${currentUser.refCode}`);
+            toast('Telegram link copied!', 'ok');
+        }
+        
+        function copyBkash() {
+            navigator.clipboard.writeText(settings.bkashNum);
+            toast('bKash number copied!', 'ok');
+        }
+        
+        // Withdraw Page
+        function loadWd() {
+            if (!currentUser) return;
+            
+            document.getElementById('wdBal').textContent = `${fmtMoney(currentUser.balance)} BDT`;
+            document.getElementById('minWd').textContent = `${settings.minWd} BDT`;
+            
+            loadWdHist();
+        }
+        
+        document.getElementById('wdForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const amt = parseFloat(document.getElementById('wdAmt').value);
+            const method = document.getElementById('wdMethod').value;
+            const acc = document.getElementById('wdAcc').value.trim();
+            
+            if (amt < settings.minWd) {
+                toast(`Minimum withdraw is ${settings.minWd} BDT!`, 'err');
+                return;
+            }
+            
+            if (amt > (currentUser.balance || 0)) {
+                toast('Insufficient balance!', 'err');
+                return;
+            }
+            
+            try {
+                await db.collection('users').doc(currentUser.id).update({
+                    balance: firebase.firestore.FieldValue.increment(-amt)
+                });
+                
+                await db.collection('wdReqs').add({
+                    uid: currentUser.id,
+                    user: currentUser.username,
+                    amt: amt,
+                    method: method,
+                    acc: acc,
+                    status: 'pending',
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                toast('Withdraw request submitted!', 'ok');
+                document.getElementById('wdForm').reset();
+                
+            } catch (err) {
+                toast('Error: ' + err.message, 'err');
+            }
+        });
+        
+        async function loadWdHist() {
+            const list = document.getElementById('wdHistList');
+            
+            try {
+                const snap = await db.collection('wdReqs').where('uid', '==', currentUser.id).get();
+                
+                if (snap.empty) {
+                    list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No withdrawal history</div>';
+                    return;
+                }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold">${d.amt} BDT</p>
+                                <p class="text-sm text-[var(--text-muted)]">${d.method} - ${d.acc}</p>
+                            </div>
+                            <span class="badge ${d.status === 'approved' ? 'badge-act' : d.status === 'rejected' ? 'badge-rej' : 'badge-pend'}">${d.status}</span>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+                
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        
+        // Menu
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('open');
+            document.getElementById('menuOverlay').classList.toggle('show');
+            if (document.getElementById('sideMenu').classList.contains('open')) loadMenu();
+        }
+        
+        function loadMenu() {
+            const list = document.getElementById('menuList');
+            list.innerHTML = `
+                <button onclick="showHist('refer')" class="w-full text-left p-3 rounded-lg hover:bg-[var(--bg-secondary)] transition-all flex items-center gap-3">
+                    <svg width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    <span>Refer History</span>
+                </button>
+                <button onclick="showHist('gmail')" class="w-full text-left p-3 rounded-lg hover:bg-[var(--bg-secondary)] transition-all flex items-center gap-3">
+                    <svg width="20" height="20" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <span>Gmail History</span>
+                </button>
+                <button onclick="showHist('free')" class="w-full text-left p-3 rounded-lg hover:bg-[var(--bg-secondary)] transition-all flex items-center gap-3">
+                    <svg width="20" height="20" fill="none" stroke="var(--warning)" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+                    <span>Free Job History</span>
+                </button>
+                <button onclick="showHist('type')" class="w-full text-left p-3 rounded-lg hover:bg-[var(--bg-secondary)] transition-all flex items-center gap-3">
+                    <svg width="20" height="20" fill="none" stroke="var(--success)" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+                    <span>Typing Job History</span>
+                </button>
+                <button onclick="showHist('wd')" class="w-full text-left p-3 rounded-lg hover:bg-[var(--bg-secondary)] transition-all flex items-center gap-3">
+                    <svg width="20" height="20" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/></svg>
+                    <span>Withdraw History</span>
+                </button>
+            `;
+        }
+        
+        async function showHist(type) {
+            toggleMenu();
+            document.getElementById('histTitle').textContent = type.charAt(0).toUpperCase() + type.slice(1) + ' History';
+            const list = document.getElementById('histList');
+            list.innerHTML = '<div class="card p-4 text-center">Loading...</div>';
+            showPage('histPage');
+            
+            try {
+                let col = '';
+                switch(type) {
+                    case 'gmail': col = 'gmailReqs'; break;
+                    case 'free': col = 'freeReqs'; break;
+                    case 'type': col = 'typeReqs'; break;
+                    case 'wd': col = 'wdReqs'; break;
+                    case 'refer':
+                        await loadRefHistPage();
+                        return;
+                }
+                
+                const snap = await db.collection(col).where('uid', '==', currentUser.id).get();
+                
+                if (snap.empty) {
+                    list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No history found</div>';
+                    return;
+                }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    
+                    let det = '';
+                    if (type === 'gmail') det = `<p class="text-sm text-[var(--text-muted)]">${d.gmail}</p>`;
+                    else if (type === 'free' || type === 'type') det = `<p class="text-sm text-[var(--text-muted)] truncate">${(d.proof || d.orig || '').substring(0, 30)}...</p>`;
+                    else if (type === 'wd') det = `<p class="text-sm text-[var(--text-muted)]">${d.method} - ${d.acc}</p>`;
+                    
+                    div.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex-1">
+                                <p class="font-semibold">${d.amt} BDT</p>
+                                ${det}
+                            </div>
+                            <span class="badge ${d.status === 'approved' ? 'badge-act' : d.status === 'rejected' ? 'badge-rej' : 'badge-pend'}">${d.status}</span>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+                
+            } catch (err) {
+                list.innerHTML = `<div class="card p-4 text-center text-[var(--danger)]">Error: ${err.message}</div>`;
+            }
+        }
+        
+        async function loadRefHistPage() {
+            const list = document.getElementById('histList');
+            const snap = await db.collection('users').where('refBy', '==', currentUser.id).get();
+            
+            if (snap.empty) {
+                list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No referrals yet</div>';
+                return;
+            }
+            
+            list.innerHTML = '';
+            snap.forEach(doc => {
+                const d = doc.data();
+                const div = document.createElement('div');
+                div.className = 'card p-4';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="font-semibold">${d.username}</p>
+                            <p class="text-sm text-[var(--text-muted)]">${d.active ? 'Active' : 'Inactive'}</p>
+                        </div>
+                        <span class="badge ${d.active ? 'badge-act' : 'badge-pend'}">${d.active ? '+' + settings.refBonus + ' BDT' : 'Pending'}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+        
+        // ==================== ADMIN PANEL ====================
+        function loadAdminDash(section = 'overview') {
+            const content = document.getElementById('adminContent');
+            
+            const sections = {
+                overview: adminOverview,
+                users: adminUsers,
+                activation: adminAct,
+                gmail: adminGmail,
+                typing: adminType,
+                freejob: adminFree,
+                withdraw: adminWd,
+                settings: adminSettings,
+                giftcode: adminGift
+            };
+            
+            if (sections[section]) sections[section]();
+        }
+        
+        function adminOverview() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="card p-4 text-center" style="background: linear-gradient(135deg, var(--accent-dim), transparent); border-color: var(--accent)">
+                        <p class="text-3xl font-bold font-display" style="color: var(--accent)" id="statUsers">-</p>
+                        <p class="text-sm text-[var(--text-muted)]">Total Users</p>
+                    </div>
+                    <div class="card p-4 text-center" style="background: linear-gradient(135deg, rgba(0,102,255,0.1), transparent); border-color: #0066ff">
+                        <p class="text-3xl font-bold font-display" style="color: #0066ff" id="statActive">-</p>
+                        <p class="text-sm text-[var(--text-muted)]">Active Users</p>
+                    </div>
+                    <div class="card p-4 text-center" style="background: linear-gradient(135deg, rgba(255,184,0,0.1), transparent); border-color: var(--warning)">
+                        <p class="text-3xl font-bold font-display" style="color: var(--warning)" id="statBal">-</p>
+                        <p class="text-sm text-[var(--text-muted)]">Total Balance</p>
+                    </div>
+                    <div class="card p-4 text-center" style="background: linear-gradient(135deg, rgba(255,59,92,0.1), transparent); border-color: var(--danger)">
+                        <p class="text-3xl font-bold font-display" style="color: var(--danger)" id="statWd">-</p>
+                        <p class="text-sm text-[var(--text-muted)]">Pending Withdraw</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="loadAdminDash('activation')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">Activation Requests</p><p class="text-sm text-[var(--text-muted)]">Pending activations</p></button>
+                    <button onclick="loadAdminDash('gmail')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">Gmail Requests</p><p class="text-sm text-[var(--text-muted)]">Review gmails</p></button>
+                    <button onclick="loadAdminDash('typing')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">Typing Job Requests</p><p class="text-sm text-[var(--text-muted)]">Review typing</p></button>
+                    <button onclick="loadAdminDash('freejob')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">Free Job Requests</p><p class="text-sm text-[var(--text-muted)]">Review free jobs</p></button>
+                    <button onclick="loadAdminDash('withdraw')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">Withdraw Requests</p><p class="text-sm text-[var(--text-muted)]">Process withdrawals</p></button>
+                    <button onclick="loadAdminDash('giftcode')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">Gift Code</p><p class="text-sm text-[var(--text-muted)]">Create codes</p></button>
+                    <button onclick="loadAdminDash('users')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">User Management</p><p class="text-sm text-[var(--text-muted)]">Manage users</p></button>
+                    <button onclick="loadAdminDash('settings')" class="card p-4 text-left hover:border-[var(--accent)]"><p class="font-semibold">Settings</p><p class="text-sm text-[var(--text-muted)]">App config</p></button>
+                </div>
+            `;
+            loadAdminStats();
+        }
+        
+        async function loadAdminStats() {
+            try {
+                const users = await db.collection('users').get();
+                let totalBal = 0, actCount = 0;
+                users.forEach(d => {
+                    totalBal += d.data().balance || 0;
+                    if (d.data().active) actCount++;
+                });
+                const wd = await db.collection('wdReqs').where('status', '==', 'pending').get();
+                
+                document.getElementById('statUsers').textContent = users.size;
+                document.getElementById('statActive').textContent = actCount;
+                document.getElementById('statBal').textContent = fmtMoney(totalBal);
+                document.getElementById('statWd').textContent = wd.size;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+        
+        function adminUsers() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <h3 class="font-bold text-xl mb-4">User Management</h3>
+                <div class="mb-4"><input type="text" id="userSearch" class="input-box" placeholder="Search username..." oninput="searchUsers(this.value)"></div>
+                <div class="space-y-3" id="userList"><div class="card p-4 text-center">Loading...</div></div>
+            `;
+            loadUserList();
+        }
+        
+        async function loadUserList(search = '') {
+            const list = document.getElementById('userList');
+            try {
+                const snap = await db.collection('users').get();
+                if (snap.empty) { list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No users</div>'; return; }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    if (search && !d.username.includes(search.toLowerCase())) return;
+                    
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <p class="font-semibold">${d.username}</p>
+                                <p class="text-sm text-[var(--text-muted)]">ID: ${d.uid} | Bal: ${fmtMoney(d.balance)} BDT</p>
+                            </div>
+                            <span class="badge ${d.active ? 'badge-act' : 'badge-off'}">${d.active ? 'Active' : 'Inactive'}</span>
+                        </div>
+                        <div class="flex gap-2 flex-wrap">
+                            <button onclick="toggleBan('${doc.id}', ${!d.banned})" class="btn-${d.banned ? 'success' : 'danger'}">${d.banned ? 'Unban' : 'Ban'}</button>
+                            <button onclick="toggleActive('${doc.id}', ${!d.active})" class="btn-${d.active ? 'danger' : 'success'}">${d.active ? 'Deactivate' : 'Activate'}</button>
+                            <button onclick="adjBal('${doc.id}')" class="btn-outline">Adjust Bal</button>
+                            <button onclick="viewUser('${doc.id}')" class="btn-outline">Details</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) {
+                list.innerHTML = `<div class="card p-4 text-center text-[var(--danger)]">Error: ${err.message}</div>`;
+            }
+        }
+        
+        function searchUsers(v) { loadUserList(v); }
+        
+        async function toggleBan(id, ban) {
+            try { await db.collection('users').doc(id).update({ banned: ban }); toast(ban ? 'User banned!' : 'User unbanned!', 'ok'); loadUserList(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        async function toggleActive(id, act) {
+            try { await db.collection('users').doc(id).update({ active: act }); toast(act ? 'Activated!' : 'Deactivated!', 'ok'); loadUserList(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        function adjBal(id) {
+            const amt = prompt('Enter amount (+/-):');
+            if (amt === null) return;
+            const n = parseFloat(amt);
+            if (isNaN(n)) { toast('Invalid!', 'err'); return; }
+            
+            db.collection('users').doc(id).update({ balance: firebase.firestore.FieldValue.increment(n) })
+                .then(() => { toast('Balance updated!', 'ok'); loadUserList(); })
+                .catch(() => toast('Failed!', 'err'));
+        }
+        
+        async function viewUser(id) {
+            const doc = await db.collection('users').doc(id).get();
+            const d = doc.data();
+            const refs = await db.collection('users').where('refBy', '==', id).get();
+            alert(`Username: ${d.username}\nID: ${d.uid}\nBalance: ${fmtMoney(d.balance)} BDT\nStatus: ${d.active ? 'Active' : 'Inactive'}\nBanned: ${d.banned ? 'Yes' : 'No'}\nRefer Code: ${d.refCode}\nTotal Refers: ${refs.size}\nFree Jobs: ${d.freeJobs || 0}`);
+        }
+        
+        // Admin Activation
+        function adminAct() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `<h3 class="font-bold text-xl mb-4">Activation Requests</h3><div class="space-y-3" id="actList"><div class="card p-4 text-center">Loading...</div></div>`;
+            loadActReqs();
+        }
+        
+        async function loadActReqs() {
+            const list = document.getElementById('actList');
+            try {
+                const snap = await db.collection('actReqs').where('status', '==', 'pending').get();
+                if (snap.empty) { list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No pending</div>'; return; }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <p class="font-semibold">${d.user}</p>
+                                <p class="text-sm text-[var(--text-muted)]">bKash: ${d.bkash}</p>
+                                <p class="text-sm text-[var(--text-muted)]">TxID: ${d.tx}</p>
+                            </div>
+                            <span class="badge badge-pend">${d.amt} BDT</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approveAct('${doc.id}', '${d.uid}')" class="btn-success">Approve</button>
+                            <button onclick="rejectAct('${doc.id}')" class="btn-danger">Reject</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) { console.error(err); }
+        }
+        
+        async function approveAct(rid, uid) {
+            try {
+                await db.collection('actReqs').doc(rid).update({ status: 'approved', processed: firebase.firestore.FieldValue.serverTimestamp() });
+                await db.collection('users').doc(uid).update({ active: true });
+                
+                const udoc = await db.collection('users').doc(uid).get();
+                const ud = udoc.data();
+                if (ud.refBy) {
+                    await db.collection('users').doc(ud.refBy).update({
+                        balance: firebase.firestore.FieldValue.increment(settings.refBonus),
+                        totalRefs: firebase.firestore.FieldValue.increment(1)
+                    });
+                }
+                toast('Activated!', 'ok');
+                loadActReqs();
+            } catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        async function rejectAct(rid) {
+            try { await db.collection('actReqs').doc(rid).update({ status: 'rejected', processed: firebase.firestore.FieldValue.serverTimestamp() }); toast('Rejected!', 'ok'); loadActReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        // Admin Gmail
+        function adminGmail() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `<h3 class="font-bold text-xl mb-4">Gmail Requests</h3><div class="space-y-3" id="gmailList"><div class="card p-4 text-center">Loading...</div></div>`;
+            loadGmailReqs();
+        }
+        
+        async function loadGmailReqs() {
+            const list = document.getElementById('gmailList');
+            try {
+                const snap = await db.collection('gmailReqs').where('status', '==', 'pending').get();
+                if (snap.empty) { list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No pending</div>'; return; }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <p class="font-semibold">${d.user}</p>
+                                <p class="text-sm text-[var(--text-muted)]">Gmail: ${d.gmail}</p>
+                                <p class="text-sm text-[var(--text-muted)]">Pass: ${d.pass}</p>
+                                ${d.rec ? `<p class="text-sm text-[var(--text-muted)]">Recovery: ${d.rec}</p>` : ''}
+                            </div>
+                            <span class="badge badge-pend">${d.amt} BDT</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approveGmail('${doc.id}', '${d.uid}', ${d.amt})" class="btn-success">Approve</button>
+                            <button onclick="rejectGmail('${doc.id}')" class="btn-danger">Reject</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) { console.error(err); }
+        }
+        
+        async function approveGmail(rid, uid, amt) {
+            try { await db.collection('gmailReqs').doc(rid).update({ status: 'approved' }); await db.collection('users').doc(uid).update({ balance: firebase.firestore.FieldValue.increment(amt) }); toast('Approved!', 'ok'); loadGmailReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        async function rejectGmail(rid) {
+            try { await db.collection('gmailReqs').doc(rid).update({ status: 'rejected' }); toast('Rejected!', 'ok'); loadGmailReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        // Admin Typing
+        function adminType() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `<h3 class="font-bold text-xl mb-4">Typing Job Requests</h3><div class="space-y-3" id="typeList"><div class="card p-4 text-center">Loading...</div></div>`;
+            loadTypeReqs();
+        }
+        
+        async function loadTypeReqs() {
+            const list = document.getElementById('typeList');
+            try {
+                const snap = await db.collection('typeReqs').where('status', '==', 'pending').get();
+                if (snap.empty) { list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No pending</div>'; return; }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="mb-2">
+                            <p class="font-semibold">${d.user}</p>
+                            <p class="text-sm text-[var(--text-muted)]">Original: ${d.orig}</p>
+                            <p class="text-sm" style="color: var(--accent)">Typed: ${d.typed}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approveType('${doc.id}', '${d.uid}', ${d.amt})" class="btn-success">Approve</button>
+                            <button onclick="rejectType('${doc.id}')" class="btn-danger">Reject</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) { console.error(err); }
+        }
+        
+        async function approveType(rid, uid, amt) {
+            try { await db.collection('typeReqs').doc(rid).update({ status: 'approved' }); await db.collection('users').doc(uid).update({ balance: firebase.firestore.FieldValue.increment(amt) }); toast('Approved!', 'ok'); loadTypeReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        async function rejectType(rid) {
+            try { await db.collection('typeReqs').doc(rid).update({ status: 'rejected' }); toast('Rejected!', 'ok'); loadTypeReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        // Admin Free Jobs
+        function adminFree() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `<h3 class="font-bold text-xl mb-4">Free Job Requests</h3><div class="space-y-3" id="freeList"><div class="card p-4 text-center">Loading...</div></div>`;
+            loadFreeReqs();
+        }
+        
+        async function loadFreeReqs() {
+            const list = document.getElementById('freeList');
+            try {
+                const snap = await db.collection('freeReqs').where('status', '==', 'pending').get();
+                if (snap.empty) { list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No pending</div>'; return; }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="mb-2">
+                            <p class="font-semibold">${d.user}</p>
+                            <p class="text-sm text-[var(--text-muted)]">Proof: ${d.proof}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="approveFree('${doc.id}', '${d.uid}')" class="btn-success">Approve</button>
+                            <button onclick="rejectFree('${doc.id}')" class="btn-danger">Reject</button>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) { console.error(err); }
+        }
+        
+        async function approveFree(rid, uid) {
+            try { await db.collection('freeReqs').doc(rid).update({ status: 'approved' }); await db.collection('users').doc(uid).update({ balance: firebase.firestore.FieldValue.increment(10), freeJobs: firebase.firestore.FieldValue.increment(1) }); toast('Approved!', 'ok'); loadFreeReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        async function rejectFree(rid) {
+            try { await db.collection('freeReqs').doc(rid).update({ status: 'rejected' }); toast('Rejected!', 'ok'); loadFreeReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        // Admin Withdraw
+        function adminWd() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `<h3 class="font-bold text-xl mb-4">Withdraw Requests</h3><div class="space-y-3" id="wdList"><div class="card p-4 text-center">Loading...</div></div>`;
+            loadWdReqs();
+        }
+        
+        async function loadWdReqs() {
+            const list = document.getElementById('wdList');
+            try {
+                const snap = await db.collection('wdReqs').where('status', '==', 'pending').get();
+                if (snap.empty) { list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No pending</div>'; return; }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="mb-2">
+                            <p class="font-semibold">${d.user}</p>
+                            <p class="text-sm text-[var(--text-muted)]">Method: ${d.method}</p>
+                            <p class="text-sm text-[var(--text-muted)]">Account: ${d.acc}</p>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-xl" style="color: var(--accent)">${d.amt} BDT</span>
+                            <div class="flex gap-2">
+                                <button onclick="approveWd('${doc.id}')" class="btn-success">Approve</button>
+                                <button onclick="rejectWd('${doc.id}', '${d.uid}', ${d.amt})" class="btn-danger">Reject</button>
+                            </div>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) { console.error(err); }
+        }
+        
+        async function approveWd(rid) {
+            try { await db.collection('wdReqs').doc(rid).update({ status: 'approved' }); toast('Approved!', 'ok'); loadWdReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        async function rejectWd(rid, uid, amt) {
+            try { await db.collection('wdReqs').doc(rid).update({ status: 'rejected' }); await db.collection('users').doc(uid).update({ balance: firebase.firestore.FieldValue.increment(amt) }); toast('Rejected and refunded!', 'ok'); loadWdReqs(); }
+            catch (err) { toast('Failed!', 'err'); }
+        }
+        
+        // Admin Gift Code
+        function adminGift() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <h3 class="font-bold text-xl mb-4">Create Gift Code</h3>
+                <div class="card p-5 mb-6">
+                    <form id="giftCreateForm" class="space-y-4">
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">Gift Code</label><input type="text" id="newGiftCode" class="input-box font-mono" placeholder="CODE-XXXX-XXXX" required></div>
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">Amount (BDT)</label><input type="number" id="newGiftAmt" class="input-box" placeholder="100" required></div>
+                        <button type="submit" class="btn-main w-full">Create Gift Code</button>
+                    </form>
+                </div>
+                <h3 class="font-bold text-xl mb-4">Recent Codes</h3>
+                <div class="space-y-3" id="giftList"><div class="card p-4 text-center">Loading...</div></div>
+            `;
+            loadGifts();
+            
+            document.getElementById('giftCreateForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const code = document.getElementById('newGiftCode').value.trim().toUpperCase();
+                const amt = parseFloat(document.getElementById('newGiftAmt').value);
+                
+                try { await db.collection('gifts').doc(code).set({ code: code, amt: amt, used: false, created: firebase.firestore.FieldValue.serverTimestamp() }); toast('Gift code created!', 'ok'); document.getElementById('giftCreateForm').reset(); loadGifts(); }
+                catch (err) { toast('Failed!', 'err'); }
+            });
+        }
+        
+        async function loadGifts() {
+            const list = document.getElementById('giftList');
+            try {
+                const snap = await db.collection('gifts').get();
+                if (snap.empty) { list.innerHTML = '<div class="card p-4 text-center text-[var(--text-muted)]">No codes yet</div>'; return; }
+                
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    div.className = 'card p-4';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="font-mono font-bold">${d.code}</p>
+                                <p class="text-sm text-[var(--text-muted)]">${d.amt} BDT</p>
+                            </div>
+                            <span class="badge ${d.used ? 'badge-rej' : 'badge-act'}">${d.used ? 'Used' : 'Available'}</span>
+                        </div>
+                    `;
+                    list.appendChild(div);
+                });
+            } catch (err) { console.error(err); }
+        }
+        
+        // Admin Settings
+        function adminSettings() {
+            const content = document.getElementById('adminContent');
+            content.innerHTML = `
+                <h3 class="font-bold text-xl mb-4">App Settings</h3>
+                <div class="card p-5">
+                    <form id="settingsForm" class="space-y-4">
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">Activation Fee (BDT)</label><input type="number" id="setActFee" class="input-box" value="${settings.actFee}"></div>
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">Refer Bonus (BDT)</label><input type="number" id="setRefBonus" class="input-box" value="${settings.refBonus}"></div>
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">Gmail Rate (BDT)</label><input type="number" id="setGmailRate" class="input-box" value="${settings.gmailRate}"></div>
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">Typing Rate (BDT)</label><input type="number" id="setTypeRate" class="input-box" value="${settings.typeRate}"></div>
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">Min Withdraw (BDT)</label><input type="number" id="setMinWd" class="input-box" value="${settings.minWd}"></div>
+                        <div><label class="block text-sm text-[var(--text-muted)] mb-2">bKash Number</label><input type="text" id="setBkash" class="input-box" value="${settings.bkashNum}"></div>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="setGmailOn" ${settings.gmailOn ? 'checked' : ''} class="w-5 h-5 accent-[var(--accent)]"><span>Gmail Job</span></label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="setTypeOn" ${settings.typeOn ? 'checked' : ''} class="w-5 h-5 accent-[var(--accent)]"><span>Typing Job</span></label>
+                        </div>
+                        <button type="submit" class="btn-main w-full">Save Settings</button>
+                    </form>
+                </div>
+            `;
+            
+            document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                try {
+                    await db.collection('settings').doc('app').set({
+                        actFee: parseFloat(document.getElementById('setActFee').value),
+                        refBonus: parseFloat(document.getElementById('setRefBonus').value),
+                        gmailRate: parseFloat(document.getElementById('setGmailRate').value),
+                        typeRate: parseFloat(document.getElementById('setTypeRate').value),
+                        minWd: parseFloat(document.getElementById('setMinWd').value),
+                        bkashNum: document.getElementById('setBkash').value,
+                        gmailOn: document.getElementById('setGmailOn').checked,
+                        typeOn: document.getElementById('setTypeOn').checked
+                    });
+                    toast('Settings saved!', 'ok');
+                } catch (err) { toast('Failed!', 'err'); }
+            });
+        }
+        
+        function toggleAdminMenu() {
+            // For simplicity, just reload admin overview
+            loadAdminDash();
+        }
+        
+        // Initialize
+        async function init() {
+            console.log("App starting...");
+            
+            try {
+                const setDoc = await db.collection('settings').doc('app').get();
+                if (setDoc.exists) {
+                    settings = { ...settings, ...setDoc.data() };
+                    console.log("Settings loaded");
+                }
+            } catch (err) {
+                console.error("Settings error:", err);
+            }
+            
+            const storedUID = localStorage.getItem('uid');
+            if (storedUID) {
+                try {
+                    const userDoc = await db.collection('users').doc(storedUID).get();
+                    if (userDoc.exists) {
+                        currentUser = { id: userDoc.id, ...userDoc.data() };
+                        showPage('dashPage');
+                        setupListeners();
+                        console.log("Session restored:", currentUser.username);
+                    }
+                } catch (err) {
+                    console.error("Session restore error:", err);
+                }
+            }
+            
+            const adminSess = localStorage.getItem('isAdmin');
+            if (adminSess === 'true') {
+                isAdmin = true;
+                loadAdminDash();
+                showPage('adminDash');
+            }
+            
+            // URL params
+            const params = new URLSearchParams(window.location.search);
+            const ref = params.get('ref') || params.get('startapp');
+            if (ref) {
+                document.getElementById('regRef').value = ref;
+                switchTab('register');
+            }
+        }
+        
+        // Telegram WebApp
+        if (window.Telegram && window.Telegram.WebApp) {
+            const tg = window.Telegram.WebApp;
+            tg.ready();
+            if (tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+                document.getElementById('regRef').value = tg.initDataUnsafe.start_param;
+                switchTab('register');
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>
